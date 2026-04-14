@@ -319,5 +319,5 @@ The last line of the file — `Main` — is the actual entry point that kicks ev
 
 | Script | When to use it |
 |--------|---------------|
-| [`[ad-setup.ps1](https://claude.ai/chat/AD-Setup)`](./AD-Setup) | Run after this script to promote the machine to a domain controller |
-| [`[linux-onboard.sh](https://claude.ai/chat/Linux-Onboard)`](./Linux-Onboard) | Equivalent onboarding script for Ubuntu/Rocky machines |
+| [`[ad-setup.ps1]()`](./AD-Setup) | Run after this script to promote the machine to a domain controller |
+| [`[linux-onboard.sh]()`](./Linux-Onboard) | Equivalent onboarding script for Ubuntu/Rocky machines |
