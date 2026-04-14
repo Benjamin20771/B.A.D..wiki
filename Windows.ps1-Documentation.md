@@ -1,22 +1,20 @@
-<html>
-<body>
-<!--StartFragment--><html><head></head><body><h1>Windows Onboard — <code>Windows.ps1</code></h1>
+<html><head></head><body><h1>🪟 Windows Onboard — <code>windows-onboard.ps1</code></h1>
 <p><strong>Language:</strong> PowerShell<br>
 <strong>Requires:</strong> Administrator<br>
 <strong>Supported OS:</strong> Windows 10, Windows Server 2019 (Core and Desktop Experience)<br>
-<strong>Log Output:</strong> <code>C:\Windows.log</code></p>
+<strong>Log Output:</strong> <code>C:\windows-onboard.log</code></p>
 <hr>
 <h2>Overview</h2>
-<p><code>Windows.ps1</code> is an interactive script that fully configures a fresh Windows machine for use in a domain environment. It walks through every configuration step with prompts, validates all input, and provides color-coded status output throughout. It is designed to be run immediately after a clean Windows install, before <code>ad-setup.ps1</code>.</p>
+<p><code>windows-onboard.ps1</code> is an interactive script that fully configures a fresh Windows machine for use in a domain environment. It walks through every configuration step with prompts, validates all input, and provides color-coded status output throughout. It is designed to be run immediately after a clean Windows install, before <code>ad-setup.ps1</code>.</p>
 <hr>
 <h2>How to Run</h2>
 <pre><code class="language-powershell"># From an elevated PowerShell prompt:
-.\Windows.ps1
+.\windows-onboard.ps1
 </code></pre>
 <p>Or fetch directly from GitHub and run:</p>
-<pre><code class="language-powershell"> git clone "https://github.com/Benjamin20771/Scripts/Windows.ps1"
- cd Scripts
-.\Windows.ps1
+<pre><code class="language-powershell">$url = "https://raw.githubusercontent.com/Benjamin20771/Scripts/main/Scripts/windows-onboard.ps1"
+Invoke-WebRequest -Uri $url -OutFile "windows-onboard.ps1"
+.\windows-onboard.ps1
 </code></pre>
 <blockquote>
 <p>⚠️ If you get an execution policy error:</p>
@@ -26,7 +24,7 @@
 <hr>
 <h2>Section Breakdown</h2>
 <h3><code>#Requires -RunAsAdministrator</code></h3>
-<p>The very first line of the script. This is a PowerShell requirement directive. It tells PowerShell to refuse to run the script at all unless the current session has Administrator privileges. If you try to run it without elevation, PowerShell throws an error before a single line of code executes. This protects against silently failing on steps like changing network settings, renaming the computer, or creating users, which all require admin rights.</p>
+<p>The very first line of the script. This is a PowerShell requirement directive — it tells PowerShell to refuse to run the script at all unless the current session has Administrator privileges. If you try to run it without elevation, PowerShell throws an error before a single line of code executes. This protects against silently failing on steps like changing network settings, renaming the computer, or creating users — all of which require admin rights.</p>
 <hr>
 <h3>Color Output Functions</h3>
 <pre><code class="language-powershell">function Write-Info    { Write-Host "[INFO] $Message"    -ForegroundColor Cyan   }
@@ -34,16 +32,16 @@ function Write-Success { Write-Host "[SUCCESS] $Message" -ForegroundColor Green 
 function Write-Err     { Write-Host "[ERROR] $Message"   -ForegroundColor Red    }
 function Write-Warn    { Write-Host "[WARNING] $Message" -ForegroundColor Yellow }
 </code></pre>
-<p>Four helper functions that wrap <code>Write-Host</code> with consistent colored prefixes. Rather than scattering color parameters across the whole script, every status message goes through one of these four functions. Each one also calls <code>Write-Log</code> internally so that everything printed to the screen is simultaneously written to the log file.</p>
+<p>Four helper functions that wrap <code>Write-Host</code> with consistent colored prefixes. Rather than scattering color parameters across the whole script, every status message goes through one of these four functions. Each one also calls <code>Write-Log</code> internally so that everything printed to the screen is simultaneously written to the log file — you never have to worry about them getting out of sync.</p>
 <ul>
 <li><strong><code>Write-Info</code> (Cyan)</strong> — General status updates telling you what the script is currently doing.</li>
 <li><strong><code>Write-Success</code> (Green)</strong> — Confirms a step completed without errors.</li>
 <li><strong><code>Write-Err</code> (Red)</strong> — Something went wrong. Usually followed by a <code>return</code> or <code>exit</code>.</li>
-<li><strong><code>Write-Warn</code> (Yellow)</strong> — Not a failure, but worth noticing (e.g., a user already exists, a reboot is needed).</li>
+<li><strong><code>Write-Warn</code> (Yellow)</strong> — Not a failure, but worth noticing (e.g. a user already exists, a reboot is needed).</li>
 </ul>
 <hr>
 <h3>Logging — <code>$LogFile</code> and <code>Write-Log</code></h3>
-<pre><code class="language-powershell">$LogFile = "C:\Windows.log"
+<pre><code class="language-powershell">$LogFile = "C:\windows-onboard.log"
 
 function Write-Log {
     param([string]$Message)
@@ -51,8 +49,8 @@ function Write-Log {
     Add-Content -Path $LogFile -Value "[$Timestamp] $Message" -ErrorAction SilentlyContinue
 }
 </code></pre>
-<p><code>$LogFile</code> is a script-level variable that holds the log file path. It's hardcoded to <code>C:\Windows.log</code> so there's always a predictable place to check after a run.</p>
-<p><code>Write-Log</code> prepends a formatted timestamp to every message using <code>Get-Date</code> and appends it to the file with <code>Add-Content</code>. The <code>-ErrorAction SilentlyContinue</code> on <code>Add-Content</code> means if writing the log fails for any reason (permissions, disk full, path doesn't exist yet), the script silently moves on instead of crashing. Logging is helpful, but not critical enough for my level to abort the whole configuration.</p>
+<p><code>$LogFile</code> is a script-level variable that holds the log file path. It's hardcoded to <code>C:\windows-onboard.log</code> so there's always a predictable place to check after a run.</p>
+<p><code>Write-Log</code> prepends a formatted timestamp to every message using <code>Get-Date</code> and appends it to the file with <code>Add-Content</code>. The <code>-ErrorAction SilentlyContinue</code> on <code>Add-Content</code> means if writing the log fails for any reason (permissions, disk full, path doesn't exist yet), the script silently moves on instead of crashing — logging is helpful but not critical enough to abort the whole configuration.</p>
 <hr>
 <h3>Input Helper Functions</h3>
 <h4><code>Get-Input</code></h4>
@@ -61,21 +59,21 @@ function Write-Log {
     while ($true) { ... }
 }
 </code></pre>
-<p>A looping text input function. If a <code>$Default</code> value is provided, it shows it in the prompt and returns it if the user just presses Enter. If no default is given, it keeps re-prompting until the user types something non-empty. This prevents the script from continuing with blank values for things like IP address or hostname.</p>
+<p>A looping text input function. If a <code>$Default</code> value is provided, it shows it in the prompt and returns it if the user just presses Enter. If no default is given, it keeps re-prompting until the user types something non-empty. This prevents the script from continuing with blank values for things like IP address or hostname — empty input is never accepted silently.</p>
 <h4><code>Get-SecureInput</code></h4>
 <pre><code class="language-powershell">function Get-SecureInput {
     param([string]$Prompt)
     while ($true) { ... }
 }
 </code></pre>
-<p>Used for passwords that need to be confirmed (e.g., when creating a new user). Prompts twice using <code>Read-Host -AsSecureString</code>, which displays asterisks instead of the typed characters. Both entries are temporarily converted to plain text using <code>Marshal</code> methods purely for comparison, so if they match and are non-empty, the <code>SecureString</code> object is returned. If they don't match or are blank, it loops and asks again. The plain text version is never stored or logged. EDIT. I want to make this so if the computer doesn't accept it, then it denies the password to remove the denied user error that happens sometimes.</p>
+<p>Used for passwords that need to be confirmed (e.g. when creating a new user). Prompts twice using <code>Read-Host -AsSecureString</code>, which displays asterisks instead of the typed characters. Both entries are temporarily converted to plain text using <code>Marshal</code> methods purely for comparison — if they match and are non-empty, the <code>SecureString</code> object is returned. If they don't match or are blank, it loops and asks again. The plain text version is never stored or logged.</p>
 <h4><code>Get-YesNo</code></h4>
 <pre><code class="language-powershell">function Get-YesNo {
     param([string]$Prompt, [string]$Default = "y")
     ...
 }
 </code></pre>
-<p>Prompts for a yes/no answer and returns <code>$true</code> or <code>$false</code>. The default is shown in uppercase in the prompt — <code>(Y/n)</code> means yes is the default and just pressing Enter returns <code>$true</code>, while <code>(y/N)</code> means no is the default. Used throughout the script for every optional configuration step. This is for basic setup (note: might change, might not) STOPPED HERE FOR EDIT</p>
+<p>Prompts for a yes/no answer and returns <code>$true</code> or <code>$false</code>. The default is shown in uppercase in the prompt — <code>(Y/n)</code> means yes is the default and just pressing Enter returns <code>$true</code>, while <code>(y/N)</code> means no is the default. Used throughout the script for every optional configuration step.</p>
 <hr>
 <h3>Validation Functions</h3>
 <h4><code>Test-ValidIP</code></h4>
@@ -84,7 +82,7 @@ function Write-Log {
     ...
 }
 </code></pre>
-<p>Validates that a string is a properly formatted IPv4 address. It runs two checks: first, a regex to confirm the format is four dot-separated groups of 1–3 digits, then it splits by <code>.</code> and checks that every octet is 255 or less. Both checks are necessary — the regex alone would accept invalid addresses like <code>999.999.999.999</code>.</p>
+<p>Validates that a string is a properly formatted IPv4 address. It runs two checks: first a regex to confirm the format is four dot-separated groups of 1–3 digits, then it splits by <code>.</code> and checks that every octet is 255 or less. Both checks are necessary — the regex alone would accept invalid addresses like <code>999.999.999.999</code>.</p>
 <h4><code>Test-ValidHostname</code></h4>
 <pre><code class="language-powershell">function Test-ValidHostname {
     param([string]$Hostname)
@@ -230,20 +228,18 @@ RSAT-File-Services | DFS Management
 RSAT-Role-Tools | General server role management tools
 GPMC | Group Policy Management Console
 
-</body></html><!--EndFragment-->
-</body>
-</html># 🪟 Windows Onboard — `Windows.ps1`
+</body></html># 🪟 Windows Onboard — `windows-onboard.ps1`
 
 **Language:** PowerShell  
 **Requires:** Administrator  
 **Supported OS:** Windows 10, Windows Server 2019 (Core and Desktop Experience)  
-**Log Output:** `C:\Windows.log`
+**Log Output:** `C:\windows-onboard.log`
 
 ---
 
 ## Overview
 
-`Windows.ps1` is an interactive script that fully configures a fresh Windows machine for use in a domain environment. It walks through every configuration step with prompts, validates all input, and provides color-coded status output throughout. It is designed to be run immediately after a clean Windows install, before `ad-setup.ps1`.
+`windows-onboard.ps1` is an interactive script that fully configures a fresh Windows machine for use in a domain environment. It walks through every configuration step with prompts, validates all input, and provides color-coded status output throughout. It is designed to be run immediately after a clean Windows install, before `ad-setup.ps1`.
 
 ---
 
@@ -251,15 +247,15 @@ GPMC | Group Policy Management Console
 
 ```powershell
 # From an elevated PowerShell prompt:
-.\Windows.ps1
+.\windows-onboard.ps1
 ```
 
 Or fetch directly from GitHub and run:
 
 ```powershell
-$url = "https://raw.githubusercontent.com/Benjamin20771/Scripts/main/Scripts/Windows.ps1"
-Invoke-WebRequest -Uri $url -OutFile "Windows.ps1"
-.\Windows.ps1
+$url = "https://raw.githubusercontent.com/Benjamin20771/Scripts/main/Scripts/windows-onboard.ps1"
+Invoke-WebRequest -Uri $url -OutFile "windows-onboard.ps1"
+.\windows-onboard.ps1
 ```
 
 > ⚠️ If you get an execution policy error:
@@ -298,7 +294,7 @@ Four helper functions that wrap `Write-Host` with consistent colored prefixes. R
 ### Logging — `$LogFile` and `Write-Log`
 
 ```powershell
-$LogFile = "C:\Windows.log"
+$LogFile = "C:\windows-onboard.log"
 
 function Write-Log {
     param([string]$Message)
@@ -307,7 +303,7 @@ function Write-Log {
 }
 ```
 
-`$LogFile` is a script-level variable that holds the log file path. It's hardcoded to `C:\Windows.log` so there's always a predictable place to check after a run.
+`$LogFile` is a script-level variable that holds the log file path. It's hardcoded to `C:\windows-onboard.log` so there's always a predictable place to check after a run.
 
 `Write-Log` prepends a formatted timestamp to every message using `Get-Date` and appends it to the file with `Add-Content`. The `-ErrorAction SilentlyContinue` on `Add-Content` means if writing the log fails for any reason (permissions, disk full, path doesn't exist yet), the script silently moves on instead of crashing — logging is helpful but not critical enough to abort the whole configuration.
 
