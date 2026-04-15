@@ -28,14 +28,14 @@ AD Setup | AD.ps1 | PowerShell | Active Directory DC promotion & user creation
 ### Scripts
 | Wiki Page | Script | Language | Description |
 |-----------|--------|----------|-------------|
-| [[Windows Onboard](LINK)] | `Windows.ps1` | PowerShell | Interactive Windows system setup |
-| [[Linux Onboard](LINK)] | `Linux.sh` | Bash | Interactive Linux system setup |
-| [[AD Setup](LINK)] | `AD.ps1` | PowerShell | Active Directory DC promotion & user creation |
+| [[Windows Onboard](https://github.com/Benjamin20771/B.A.D./wiki/Windows.ps1-Documentation)] | `Windows.ps1` | PowerShell | Interactive Windows system setup |
+| [[Linux Onboard](https://github.com/Benjamin20771/B.A.D./wiki/Linux-Onboard-Documentation)] | `Linux.sh` | Bash | Interactive Linux system setup |
+| [[AD Setup](https://github.com/Benjamin20771/B.A.D./wiki/AD-Setup-Documentation)] | `AD.ps1` | PowerShell | Active Directory DC promotion & user creation |
 
 ### Projects
 | Wiki Page | Project | Stack | Status |
 |-----------|---------|-------|--------|
-| [[Scriptinator](LINK)] | Scriptinator | C# .NET 10 / Python 3.13 | In Progress |
+| [[Scriptinator](https://github.com/Benjamin20771/B.A.D./wiki/The-Scriptinator-Documentation)] | Scriptinator | C# .NET 10 / Python 3.13 | In Progress |
 | [[Scriptinator Roadmap](LINK)] | Scriptinator | — | Planned features & known issues |
 
 ---
