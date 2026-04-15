@@ -1,7 +1,7 @@
 # [Home](https://github.com/Benjamin20771/B.A.D./wiki)
 
 <details>
-  <summary><h1>View available script documentation</h1></summary>
+  <summary><h2>View available script documentation</h2></summary>
   
 * [Windows.ps1](https://github.com/Benjamin20771/B.A.D./wiki/Windows.ps1-Documentation)
 * AD.ps1
